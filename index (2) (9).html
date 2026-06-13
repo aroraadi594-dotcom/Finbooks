@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FinBooks Pro - Simple Accounting</title>
+    
+    <!-- PWA Mobile Shell Architecture Specifications -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1e40af">
+    <link rel="manifest" href='data:application/json,{"name":"FinBooks Simple Vyapaar","short_name":"FinBooks","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#1e40af","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2961/2961248.png","sizes":"192x192","type":"image/png"}]}'>
+
+    <!-- System CDNs Priority Integration -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+        .view-panel { display: none; }
+        .view-panel.active { display: block; }
+        .nav-active { color: #1e40af; font-weight: 900; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden min-h-screen flex flex-col pb-24">
+
+    <!-- DYNAMIC INITIAL ONBOARDING SHIELD -->
+    <div id="onboardingScreenOverlay" class="hidden fixed inset-0 z-50 bg-blue-900 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4 text-xs">
+            <div class="text-center space-y-1">
+                <i class="fas fa-shop text-4xl text-blue-700"></i>
+                <h2 class="text-lg font-black text-slate-900 mt-2">Apna Vyapaar Setup Karein</h2>
+                <p class="text-slate-400 font-medium">Bina koi jhuthe data ke asli dukan ka name fill karein</p>
+            </div>
+            <form onsubmit="commitUserOnboardingSequence(event)" class="space-y-3">
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Dukan / Company Ka Legal Name</label>
+                    <input type="text" id="onboard-comp-name" required placeholder="e.g. Alpha Garments & Fabrics" class="w-full bg-slate-100 border border-transparent rounded-xl p-3 font-bold text-sm focus:outline-none focus:bg-white focus:border-blue-600 transition">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">State Code (GST)</label>
+                        <input type="text" id="onboard-state-code" maxlength="2" required placeholder="e.g. 09" class="w-full bg-slate-100 border border-transparent rounded-xl p-3 font-mono font-bold text-center focus:outline-none focus:bg-white focus:border-blue-600 transition">
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">WhatsApp Mobile No.</label>
+                        <input type="text" id="onboard-phone" maxlength="10" required placeholder="10 Digit Endpoint" class="w-full bg-slate-100 border border-transparent rounded-xl p-3 font-bold focus:outline-none focus:bg-white focus:border-blue-600 transition">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-3.5 rounded-xl shadow text-xs uppercase tracking-wider transition">Bahi-Khata Shuru Karein &rarr;</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN BRAND HEADER LAYOUT -->
+    <header class="bg-blue-800 text-white sticky top-0 z-40 px-4 py-3.5 shadow flex justify-between items-center w-full">
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-wallet text-amber-400 text-base"></i>
+            <span class="font-black text-sm tracking-tight">FinBooks Mobile</span>
+        </div>
+        <div class="flex items-center space-x-2 text-xs">
+            <span class="bg-emerald-400 w-1.5 h-1.5 rounded-full inline-block animate-ping"></span>
+            <span id="displayHeaderTradeName" class="font-black truncate max-w-[150px]">Loading...</span>
+        </div>
+    </header>
+
+    <!-- LOW STOCK TOP RUNTIME SYSTEM ALARM BANNER -->
+    <div id="inventoryLowStockAlertNode" class="hidden bg-red-600 text-white px-4 py-2 text-[10px] font-black text-center flex justify-between items-center z-40">
+        <span><i class="fas fa-triangle-exclamation animate-bounce mr-1"></i> SAVDHAN! Kuch maal godam me khatam होने की कगार पर है!</span>
+        <button onclick="this.parentElement.classList.add('hidden')"><i class="fas fa-times text-xs"></i></button>
+    </div>
+
+    <!-- CORE SYSTEM VIEWPORT ROUTER DEPLOYMENTS -->
+    <main class="flex-grow p-4 w-full max-w-md mx-auto space-y-4 overflow-x-hidden">
+
+        <!-- 1000363153.jpg SPECIFIC HOME SCREEN MODULE -->
+        <div id="panel-dashboard" class="view-panel active space-y-4">
+            
+            <!-- TOP STATS METRICS COMPLETELY SYNCED FROM 1000363153.jpg -->
+            <div class="grid grid-cols-2 gap-3.5">
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200/60 shadow-xs">
+                    <p class="text-[10px] text-emerald-700 uppercase font-black tracking-wider">To Receive</p>
+                    <h3 id="dash-aana-hai" class="text-base font-black text-emerald-950 mt-0.5">₹0.00</h3>
+                </div>
+                <div class="bg-red-50 p-4 rounded-xl border border-red-200/60 shadow-xs">
+                    <p class="text-[10px] text-red-700 uppercase font-black tracking-wider">To Pay</p>
+                    <h3 id="dash-dena-hai" class="text-base font-black text-red-950 mt-0.5">₹0.00</h3>
+                </div>
+            </div>
+
+            <!-- CORE 4-GRID NAVIGATION HUB FROM IMAGE 1000363153.jpg -->
+            <div class="grid grid-cols-2 gap-3.5 pt-2">
+                <button onclick="switchActiveViewPanel('sales')" class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center space-y-2 active:scale-95 transition-all h-32">
+                    <i class="fas fa-file-invoice text-3xl text-blue-700"></i>
+                    <span class="text-xs font-black text-slate-700">Sale List</span>
+                </button>
+                
+                <button onclick="switchActiveViewPanel('purchases')" class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center space-y-2 active:scale-95 transition-all h-32">
+                    <i class="fas fa-cart-shopping text-3xl text-blue-700"></i>
+                    <span class="text-xs font-black text-slate-700">Purchase List</span>
+                </button>
+                
+                <button onclick="switchActiveViewPanel('inventory')" class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center space-y-2 active:scale-95 transition-all h-32">
+                    <i class="fas fa-list-check text-3xl text-blue-700"></i>
+                    <span class="text-xs font-black text-slate-700">Stock Items</span>
+                </button>
+                
+                <button onclick="switchActiveViewPanel('parties')" class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center space-y-2 active:scale-95 transition-all h-32">
+                    <i class="fas fa-users text-3xl text-blue-700"></i>
+                    <span class="text-xs font-black text-slate-700">Parties</span>
+                </button>
+            </div>
+
+            <!-- AUXILIARY LIVE TRACKING AND PERFORMANCE NODES -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3 pt-4">
+                <div class="flex justify-between text-[11px] font-black uppercase text-slate-400">
+                    <span>Tax Liability vs ITC Set-off Balance</span>
+                    <span id="dash-itc-ratio-indicator" class="text-blue-800">0% ITC</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden flex">
+                    <div id="barLiabilityWeight" class="bg-red-500 h-full transition-all" style="width: 0%"></div>
+                    <div id="barItcWeight" class="bg-blue-600 h-full transition-all" style="width: 0%"></div>
+                </div>
+                <div class="h-28 relative w-full pt-1">
+                    <canvas id="canvasBusinessCoreAnalytics"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- SALE PIPELINE LOGS COMPONENT -->
+        <div id="panel-sales" class="view-panel space-y-4">
+            <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">Outbound Sales & Quotes</h3>
+            <div class="space-y-4">
+                <div>
+                    <h4 class="text-[11px] font-black text-amber-600 uppercase tracking-wider mb-2"><i class="fas fa-folder-open mr-1"></i> Open Estimates (Kache Bill)</h4>
+                    <div id="stackListEstimatesData" class="space-y-2.5"></div>
+                </div>
+                <div>
+                    <h4 class="text-[11px] font-black text-emerald-700 uppercase tracking-wider mb-2"><i class="fas fa-circle-check mr-1"></i> Active GST Invoices</h4>
+                    <div id="stackListInvoicesData" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PURCHASE LOGISTICS ARCHIVE COMPONENT -->
+        <div id="panel-purchases" class="view-panel space-y-4">
+            <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">Inbound Purchase Procurement Bills</h3>
+            <div id="stackListPurchasesData" class="space-y-3"></div>
+        </div>
+
+        <!-- WAREHOUSE REGISTER ADJUSTMENT HUB -->
+        <div id="panel-inventory" class="view-panel space-y-4">
+            <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">Warehouse Stock Balance</h3>
+            <div id="stackListInventoryData" class="space-y-3"></div>
+        </div>
+
+        <!-- CONTACT DIRECTORY PROFILES COMPONENT -->
+        <div id="panel-parties" class="view-panel space-y-4">
+            <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">Parties Directory Master Ledger</h3>
+            <div id="stackListPartiesData" class="space-y-3"></div>
+        </div>
+
+        <!-- SETTINGS AND ADMINISTRATIVE DATA PARAMETERS -->
+        <div id="panel-config" class="view-panel space-y-4">
+            <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">System Setup Configuration</h3>
+            
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3 text-xs">
+                <div>
+                    <label class="block font-black text-slate-500 mb-1">Company / Workspace Label Title</label>
+                    <input type="text" id="cfg-field-compname" oninput="executeLiveMetadataCorrectionField(this.value, 'name')" class="w-full bg-slate-100 border border-transparent rounded-lg p-2.5 font-black focus:outline-none focus:bg-white focus:border-blue-600 transition">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 mb-1">State GST Prefix Code</label>
+                        <input type="text" id="cfg-field-statecode" maxlength="2" oninput="executeLiveMetadataCorrectionField(this.value, 'state')" class="w-full bg-slate-100 border border-transparent rounded-lg p-2.5 font-mono font-black text-center focus:outline-none focus:bg-white focus:border-blue-600 transition">
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 mb-1">Mobile Endpoint</label>
+                        <input type="text" id="cfg-field-phone" maxlength="10" oninput="executeLiveMetadataCorrectionField(this.value, 'phone')" class="w-full bg-slate-100 border border-transparent rounded-lg p-2.5 font-black focus:outline-none focus:bg-white focus:border-blue-600 transition">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                <button onclick="downloadApplicationMemorySnapshot()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-black py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2"><i class="fas fa-download"></i> Download Local Database Backup</button>
+                <label class="w-full bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 text-xs font-black py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 cursor-pointer text-center">
+                    <i class="fas fa-upload"></i> Upload Restore JSON Backup
+                    <input type="file" id="triggerBackupFileReadEngine" accept=".json" class="hidden" onchange="uploadApplicationMemorySnapshot(event)">
+                </label>
+                <button onclick="executeAbsoluteHardwareReset()" class="w-full bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 text-xs font-black py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2"><i class="fas fa-radiation"></i> Wipe Registers (Factory Reset)</button>
+            </div>
+            <button id="pwaHomeInstallTriggerBtn" class="hidden w-full bg-gradient-to-r from-blue-800 to-indigo-900 text-white font-black py-3 px-4 rounded-xl text-xs shadow transition flex items-center justify-center gap-2"><i class="fas fa-circle-down text-amber-300"></i> Install App To Home Screen</button>
+        </div>
+    </main>
+
+    <!-- FLOATING ACTIONS CENTRAL HUB POPUP TRIGGER LAYER FROM IMAGE 1000363153.jpg -->
+    <div id="centralActionFloatingHub" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-4 space-y-3 text-xs transform transition-all border border-slate-100">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h4 class="font-black text-slate-900 uppercase">Naya Transaction Chunein</h4>
+                <button onclick="toggleCentralFloatingActionHub()" class="text-slate-400 p-1"><i class="fas fa-times text-base"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="deployFormOverlayModal('invoice')" class="bg-emerald-600 text-white py-3 px-3 rounded-xl font-black shadow flex flex-col items-center justify-center gap-1"><i class="fas fa-circle-arrow-down text-base"></i> Paisa Aaya / Sale</button>
+                <button onclick="deployFormOverlayModal('purchase')" class="bg-red-600 text-white py-3 px-3 rounded-xl font-black shadow flex flex-col items-center justify-center gap-1"><i class="fas fa-circle-arrow-up text-base"></i> Paisa Gaya / Buy</button>
+                <button onclick="deployFormOverlayModal('estimate')" class="bg-amber-500 text-white py-2.5 px-2 rounded-xl font-black shadow flex flex-col items-center justify-center gap-1"><i class="fas fa-file-invoice"></i> Kacha Bill Quote</button>
+                <button onclick="deployFormOverlayModal('item')" class="bg-slate-700 text-white py-2.5 px-2 rounded-xl font-black shadow flex flex-col items-center justify-center gap-1"><i class="fas fa-box-open"></i> Naya Maal Register</button>
+            </div>
+            <button onclick="deployFormOverlayModal('contact')" class="w-full bg-purple-600 text-white py-2.5 px-4 rounded-xl font-black shadow flex items-center justify-center gap-2"><i class="fas fa-user-plus"></i> Naya Khata / Party Create</button>
+        </div>
+    </div>
+
+    <!-- NATIVE SYSTEM DATA REGISTRATION MODAL ENCLOSURES -->
+    <!-- SALES TAX BILL OVERLAY -->
+    <div id="modal-invoice" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end justify-center p-0">
+        <div class="bg-white rounded-t-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border-t border-slate-100">
+            <div class="px-4 py-3.5 bg-emerald-700 text-white flex justify-between items-center">
+                <h3 class="text-xs font-black uppercase tracking-wider"><i class="fas fa-circle-arrow-down mr-1"></i> Paisa Aaya / Outbound Sale Entry</h3>
+                <button onclick="dismissFormOverlayModal('invoice')" class="text-white p-1"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <form onsubmit="commitOutboundSalesInvoicePayload(event)" id="form-node-invoice" class="p-4 space-y-3 text-xs overflow-y-auto no-scrollbar flex-grow">
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Target Client Profile</label>
+                    <select id="inv-field-party" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-emerald-600 focus:outline-none transition"></select>
+                </div>
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Select Inventory Product Node</label>
+                    <select id="inv-field-item" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-emerald-600 focus:outline-none transition"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Billing Volume / Qty</label>
+                        <input type="number" id="inv-field-qty" required min="1" placeholder="0" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-emerald-600 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Billing Date</label>
+                        <input type="date" id="inv-field-date" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 focus:bg-white focus:border-emerald-600 focus:outline-none transition">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Tax Matrix System</label>
+                        <select id="inv-field-taxmode" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 focus:bg-white focus:border-emerald-600 focus:outline-none transition">
+                            <option value="Exclusive">Tax Extra (Exclusive)</option>
+                            <option value="Inclusive">Tax Bound (Inclusive)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Billing Accounting State</label>
+                        <select id="inv-field-status" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-emerald-600 focus:outline-none transition">
+                            <option value="Paid">Immediate Cash Galla (Paid)</option>
+                            <option value="Pending">Udhari Ledger Book (Pending)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="dismissFormOverlayModal('invoice')" class="w-1/3 bg-slate-100 font-bold py-3 rounded-xl">Abort</button>
+                    <button type="submit" id="inv-submit-btn" class="w-2/3 bg-emerald-600 text-white font-black py-3 rounded-xl shadow">Deploy Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PROCUREMENT INBOUND PURCHASE LOGS OVERLAY FORM -->
+    <div id="modal-purchase" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end justify-center p-0">
+        <div class="bg-white rounded-t-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border-t border-slate-100">
+            <div class="px-4 py-3.5 bg-red-700 text-white flex justify-between items-center">
+                <h3 class="text-xs font-black uppercase tracking-wider"><i class="fas fa-circle-arrow-up mr-1"></i> Paisa Gaya / Inbound Supply Registry</h3>
+                <button onclick="dismissFormOverlayModal('purchase')" class="text-white p-1"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <form onsubmit="commitInboundPurchasePayload(event)" id="form-node-purchase" class="p-4 space-y-3 text-xs overflow-y-auto no-scrollbar flex-grow">
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Target Vendor Master Khata</label>
+                    <select id="pur-field-party" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-red-600 focus:outline-none transition"></select>
+                </div>
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Target Stock Item Node</label>
+                    <select id="pur-field-item" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-red-600 focus:outline-none transition"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Procurement Quantity</label>
+                        <input type="number" id="pur-field-qty" required min="1" placeholder="0" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-red-600 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Inflow Timestamp</label>
+                        <input type="date" id="pur-field-date" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 focus:bg-white focus:border-red-600 focus:outline-none transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Procurement Accounting State</label>
+                    <select id="pur-field-status" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-red-600 focus:outline-none transition">
+                        <option value="Paid">Outflow Cash Settled (Paid)</option>
+                        <option value="Pending">Unsettled Credit Due (Pending)</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="dismissFormOverlayModal('purchase')" class="w-1/3 bg-slate-100 font-bold py-3 rounded-xl">Abort</button>
+                    <button type="submit" id="pur-submit-btn" class="w-2/3 bg-red-600 text-white font-black py-3 rounded-xl shadow">Commit Purchase</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DRAFT PROFORMA KACHA BILL QUOTATION OVERLAY FORM -->
+    <div id="modal-estimate" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end justify-center p-0">
+        <div class="bg-white rounded-t-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border-t border-slate-100">
+            <div class="px-4 py-3.5 bg-amber-600 text-white flex justify-between items-center">
+                <h3 class="text-xs font-black uppercase tracking-wider"><i class="fas fa-file-invoice mr-1"></i> Draft Proforma Kacha Bill Quotation</h3>
+                <button onclick="dismissFormOverlayModal('estimate')" class="text-white p-1"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <form onsubmit="commitProformaEstimateQuotePayload(event)" id="form-node-estimate" class="p-4 space-y-3 text-xs overflow-y-auto no-scrollbar flex-grow">
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Target Client Profile</label>
+                    <select id="est-field-party" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-amber-600 focus:outline-none transition"></select>
+                </div>
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Select Stock Item Node</label>
+                    <select id="est-field-item" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-amber-600 focus:outline-none transition"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Quote Volume / Qty</label>
+                        <input type="number" id="est-field-qty" required min="1" placeholder="0" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-amber-600 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Drafting Timestamp</label>
+                        <input type="date" id="est-field-date" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 focus:bg-white focus:border-amber-600 focus:outline-none transition">
+                    </div>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="dismissFormOverlayModal('estimate')" class="w-1/3 bg-slate-100 font-bold py-3 rounded-xl">Abort</button>
+                    <button type="submit" id="est-submit-btn" class="w-2/3 bg-amber-500 text-white font-black py-3 rounded-xl shadow">Deploy Quote</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- INVENTORY MASTER ITEM NODE STRUCT OVERLAY FORM -->
+    <div id="modal-item" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end justify-center p-0">
+        <div class="bg-white rounded-t-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border-t border-slate-100">
+            <div class="px-4 py-3.5 bg-slate-800 text-white flex justify-between items-center">
+                <h3 class="text-xs font-black uppercase tracking-wider"><i class="fas fa-boxes-stacked mr-1"></i> Mount Master Product Structural Node</h3>
+                <button onclick="dismissFormOverlayModal('item')" class="text-white p-1"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <form onsubmit="commitInventoryItemNodeRegister(event)" id="form-node-item" class="p-4 space-y-3 text-xs overflow-y-auto no-scrollbar flex-grow">
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Product Description Identity Label</label>
+                    <input type="text" id="itm-field-name" required placeholder="e.g. Cotton Fabrics Premium" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-slate-800 focus:outline-none transition">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">HSN Core Code</label>
+                        <input type="text" id="itm-field-hsn" required placeholder="e.g. 5208" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-bold focus:bg-white focus:border-slate-800 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Statutory GST Slab (%)</label>
+                        <select id="itm-field-gstrate" required class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-slate-800 focus:outline-none transition">
+                            <option value="0">0% Exempt</option>
+                            <option value="5" selected>5% Low Slab</option>
+                            <option value="12">12% Mid Slab</option>
+                            <option value="18">18% Heavy Standard</option>
+                            <option value="28">28% Luxury Taxed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Kharidi Cost Rate (₹)</label>
+                        <input type="number" step="0.01" id="itm-field-buyprice" required placeholder="0.00" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-slate-800 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Bikri Sale Price Base (₹)</label>
+                        <input type="number" step="0.01" id="itm-field-saleprice" required placeholder="0.00" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-slate-800 focus:outline-none transition">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Opening Stock Quantity</label>
+                        <input type="number" id="itm-field-stock" required placeholder="0" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-slate-800 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Underflow Critical Alert Limit</label>
+                        <input type="number" id="itm-field-minstock" required value="5" placeholder="5" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-slate-800 focus:outline-none transition">
+                    </div>
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="dismissFormOverlayModal('item')" class="w-1/3 bg-slate-100 font-bold py-3 rounded-xl">Abort</button>
+                    <button type="submit" id="itm-submit-btn" class="w-2/3 bg-slate-800 text-white font-black py-3 rounded-xl shadow">Mount Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PROFILE KHATA REGISTRATION OVERLAY FORM MODAL -->
+    <div id="modal-contact" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end justify-center p-0">
+        <div class="bg-white rounded-t-2xl w-full max-w-md shadow-2xl overflow-hidden max-h-[85vh] flex flex-col border-t border-slate-100">
+            <div class="px-4 py-3.5 bg-purple-800 text-white flex justify-between items-center">
+                <h3 class="text-xs font-black uppercase tracking-wider"><i class="fas fa-user-plus mr-1"></i> Mount Counterparty Profile Khata Node</h3>
+                <button onclick="dismissFormOverlayModal('contact')" class="text-white p-1"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <form onsubmit="commitCounterpartyProfileKhataRegister(event)" id="form-node-contact" class="p-4 space-y-3 text-xs overflow-y-auto no-scrollbar flex-grow">
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Legal Trade Entity / Party Name</label>
+                    <input type="text" id="cnt-field-name" required placeholder="e.g. Radhe Shyam Wholesale LLC" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-purple-600 focus:outline-none transition">
+                </div>
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">15-Digit Statutory GSTIN Node Identity</label>
+                    <input type="text" id="cnt-field-gstin" required maxlength="15" placeholder="e.g. 09AAAAA1234A1Z1" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-mono font-black tracking-widest focus:bg-white focus:border-purple-600 focus:outline-none transition">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Network Email</label>
+                        <input type="email" id="cnt-field-email" required placeholder="endpoint@domain.com" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 focus:bg-white focus:border-purple-600 focus:outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">10-Digit Phone (WhatsApp)</label>
+                        <input type="text" id="cnt-field-phone" required placeholder="WhatsApp Destination" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 font-black focus:bg-white focus:border-purple-600 focus:outline-none transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-black text-slate-500 uppercase tracking-wider mb-1">Geographical Operational Address</label>
+                    <input type="text" id="cnt-field-location" required placeholder="e.g. Kanpur, Uttar Pradesh" class="w-full bg-slate-100 border-transparent rounded-lg p-2.5 focus:bg-white focus:border-purple-600 focus:outline-none transition">
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="dismissFormOverlayModal('contact')" class="w-1/3 bg-slate-100 font-bold py-3 rounded-xl">Abort</button>
+                    <button type="submit" id="cnt-submit-btn" class="w-2/3 bg-purple-700 text-white font-black py-3 rounded-xl shadow">Mount Khata</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- STICKY THUMB FOOTER NAVIGATION SYSTEM EMBEDDING DIRECT ACCESSIBLE PLUS ACTION HUB BUTTON MATRIX -->
+    <nav class="fixed bottom-0 left-0 right-0 h-16 bg-white border-t border-slate-200 shadow-2xl z-40 flex justify-around items-center px-1 w-full max-w-md mx-auto">
+        <button onclick="switchActiveViewPanel('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center text-slate-400 hover:text-blue-800 transition flex-1 h-full">
+            <i class="fas fa-home text-base"></i><span class="text-[9px] mt-0.5 uppercase tracking-wider font-black">Home</span>
+        </button>
+        <button onclick="switchActiveViewPanel('sales')" id="nav-sales" class="flex flex-col items-center justify-center text-slate-400 hover:text-blue-800 transition flex-1 h-full">
+            <i class="fas fa-file-invoice text-base"></i><span class="text-[9px] mt-0.5 uppercase tracking-wider font-black">Sales</span>
+        </button>
+        
+        <!-- COMPLIANCE INTEGRATION CORE ACTION TRIGGER POPUP MATRIX TRIGGER POINT FROM IMAGE 1000363153.jpg -->
+        <div class="flex-1 flex justify-center items-center h-full relative -top-3 z-50">
+            <button onclick="toggleCentralFloatingActionHub()" class="bg-blue-700 hover:bg-blue-800 text-white rounded-full h-12 w-12 flex items-center justify-center shadow-lg transform active:scale-90 transition-all border-4 border-white">
+                <i class="fas fa-plus text-lg"></i>
+            </button>
+        </div>
+
+        <button onclick="switchActiveViewPanel('inventory')" id="nav-inventory" class="flex flex-col items-center justify-center text-slate-400 hover:text-blue-800 transition flex-1 h-full">
+            <i class="fas fa-boxes-stacked text-base"></i><span class="text-[9px] mt-0.5 uppercase tracking-wider font-black">Stock</span>
+        </button>
+        <button onclick="switchActiveViewPanel('config')" id="nav-config" class="flex flex-col items-center justify-center text-slate-400 hover:text-blue-800 transition flex-1 h-full">
+            <i class="fas fa-sliders text-base"></i><span class="text-[9px] mt-0.5 uppercase tracking-wider font-black">Setup</span>
+        </button>
+    </nav>
+
+    <!-- AUTOMATIC INFRASTRUCTURE LOGIC PROCESSING ENGINES -->
+    <script>
+        // Central Application Architectural Memory State
+        let AppState = {
+            config: { companyName: "", originStateCode: "", ownerPhone: "", onboarded: false },
+            customers: [],
+            items: [],
+            invoices: [],
+            purchases: [],
+            estimates: []
+        };
+
+        let graphCanvasEngineHandle = null;
+        let systemPwaInstallerPromptHandle = null;
+
+        // Failsafe Money Integer Based Converter Pipe Mapping
+        function parsePaisaToIndianCurrencyString(paisaAmountValue) {
+            const scaledFloat = paisaAmountValue / 100;
+            return "₹ " + scaledFloat.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function toggleCentralFloatingActionHub() {
+            const hubNode = document.getElementById('centralActionFloatingHub');
+            hubNode.classList.toggle('hidden');
+        }
+
+        // DOM DomContentLoaded Lifecycle Synchronization Bootstrapper
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchApplicationMemoryBlockRegisters();
+        });
+
+        function saveApplicationMemoryBlockRegisters() {
+            try {
+                localStorage.setItem('FINBOOKS_PRODUCTION_REGISTERS_V3', JSON.stringify(AppState));
+            } catch (storageError) {
+                console.warn("Local storage write bounds intercepted.");
+            }
+        }
+
+        function fetchApplicationMemoryBlockRegisters() {
+            const rawStringPayload = localStorage.getItem('FINBOOKS_PRODUCTION_REGISTERS_V3');
+            if (rawStringPayload) {
+                try {
+                    AppState = JSON.parse(rawStringPayload);
+                } catch (corruptionErr) {
+                    console.error("Schema structure damage isolated.");
+                }
+            }
+
+            // Verify onboarding state limits
+            if (!AppState.config || !AppState.config.onboarded) {
+                document.getElementById('onboardingScreenOverlay').classList.remove('hidden');
+            } else {
+                document.getElementById('onboardingScreenOverlay').classList.add('hidden');
+                document.getElementById('displayHeaderTradeName').textContent = AppState.config.companyName;
+                document.getElementById('cfg-field-compname').value = AppState.config.companyName;
+                document.getElementById('cfg-field-statecode').value = AppState.config.originStateCode;
+                document.getElementById('cfg-field-phone').value = AppState.config.ownerPhone;
+                executeCoreLedgerBalancesRebalancing();
+            }
+        }
+
+        function commitUserOnboardingSequence(e) {
+            e.preventDefault();
+            AppState.config = {
+                companyName: document.getElementById('onboard-comp-name').value.trim(),
+                originStateCode: document.getElementById('onboard-state-code').value.trim(),
+                ownerPhone: document.getElementById('onboard-phone').value.trim(),
+                onboarded: true
+            };
+
+            // Seed default sandbox data structure matrices
+            executeDefaultComplianceTestSeedData();
+            document.getElementById('onboardingScreenOverlay').classList.add('hidden');
+            
+            document.getElementById('displayHeaderTradeName').textContent = AppState.config.companyName;
+            document.getElementById('cfg-field-compname').value = AppState.config.companyName;
+            document.getElementById('cfg-field-statecode').value = AppState.config.originStateCode;
+            document.getElementById('cfg-field-phone').value = AppState.config.ownerPhone;
+
+            saveApplicationMemoryBlockRegisters();
+            executeCoreLedgerBalancesRebalancing();
+        }
+
+        function executeDefaultComplianceTestSeedData() {
+            AppState.customers = [
+                { name: "Kanpur Textile Handloom Union", gstin: "09AAAAA1111A1Z1", email: "handloom@kanpur.in", phone: "9876543210", location: "Naveen Market, Kanpur" },
+                { name: "Delhi Garment Retailers Hub", gstin: "07BBBBB2222B2Z2", email: "retail@delhi.com", phone: "9123456789", location: "Chandni Chowk, Delhi" }
+            ];
+            AppState.items = [
+                { name: "Premium Soft Cotton Weaves", hsn: "5208", gstRate: 5, buyPrice: 120000, salePrice: 185000, currentStock: 15, minStock: 5 },
+                { name: "Synthetic Zari Design Threads", hsn: "5402", gstRate: 12, buyPrice: 40000, salePrice: 75000, currentStock: 2, minStock: 5 }
+            ];
+            AppState.invoices = [
+                { id: `INV-${Date.now()}-1`, customer: "Kanpur Textile Handloom Union", date: new Date().toISOString().split('T')[0], itemName: "Premium Soft Cotton Weaves", qty: 5, baseAmount: 880952, cgst: 22023, sgst: 22023, igst: 0, totalAmount: 925000, status: "Paid" }
+            ];
+            AppState.purchases = [
+                { id: `PUR-${Date.now()}-2`, vendor: "Delhi Garment Retailers Hub", date: new Date().toISOString().split('T')[0], itemName: "Synthetic Zari Design Threads", qty: 10, totalAmount: 448000, inTaxCredit: 48000, status: "Pending" }
+            ];
+            AppState.estimates = [];
+        }
+
+        function switchActiveViewPanel(panelId) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active'));
+
+            const targetNode = document.getElementById(`panel-${panelId}`);
+            if (targetNode) targetNode.classList.add('active');
+
+            const targetNavBtnNode = document.getElementById(`nav-${panelId}`);
+            if (targetNavBtnNode) targetNavBtnNode.classList.add('nav-active');
+
+            if (panelId === 'dashboard') executeAnalyticsGraphSync();
+        }
+
+        function deployFormOverlayModal(modalType) {
+            // Dismiss active floating action trigger hub overlay cleanly before popups mount
+            document.getElementById('centralActionFloatingHub').classList.add('hidden');
+
+            const mappedPartiesNode = { 'invoice': 'inv-field-party', 'purchase': 'pur-field-party', 'estimate': 'est-field-party' };
+            const mappedItemsNode = { 'invoice': 'inv-field-item', 'purchase': 'pur-field-item', 'estimate': 'est-field-item' };
+
+            if (mappedPartiesNode[modalType]) {
+                const target = document.getElementById(mappedPartiesNode[modalType]);
+                target.innerHTML = '';
+                AppState.customers.forEach(c => {
+                    let opt = document.createElement('option'); opt.value = c.name; opt.textContent = c.name;
+                    target.appendChild(opt);
+                });
+            }
+            if (mappedItemsNode[modalType]) {
+                const target = document.getElementById(mappedItemsNode[modalType]);
+                target.innerHTML = '';
+                AppState.items.forEach(i => {
+                    let opt = document.createElement('option'); opt.value = i.name; opt.textContent = `${i.name} (Stock: ${i.currentStock})`;
+                    target.appendChild(opt);
+                });
+            }
+
+            document.getElementById(`modal-${modalType}`).classList.remove('hidden');
+        }
+
+        function dismissFormOverlayModal(modalType) {
+            document.getElementById(`modal-${modalType}`).classList.add('hidden');
+        }
+
+        // Synchronous Core Accounting Rebalancing Engine Pipeline
+        function executeCoreLedgerBalancesRebalancing() {
+            let totalAanaHaiPaisaAccumulator = 0;
+            let totalDenaHaiPaisaAccumulator = 0;
+            let currentStockWorthPaisaAccumulator = 0;
+            let outputTaxLiabilityPaisaAccumulator = 0;
+            let inputTaxCreditPaisaAccumulator = 0;
+            let stockUnderflowWarningTrigger = false;
+
+            AppState.items.forEach(itm => {
+                currentStockWorthPaisaAccumulator += (itm.currentStock * itm.buyPrice);
+                if (itm.currentStock <= itm.minStock) stockUnderflowWarningTrigger = true;
+            });
+
+            AppState.invoices.forEach(inv => {
+                outputTaxLiabilityPaisaAccumulator += (inv.cgst + inv.sgst + inv.igst);
+                if (inv.status === "Pending") totalAanaHaiPaisaAccumulator += inv.totalAmount;
+            });
+
+            AppState.purchases.forEach(pur => {
+                inputTaxCreditPaisaAccumulator += pur.inTaxCredit;
+                if (pur.status === "Pending") totalDenaHaiPaisaAccumulator += pur.totalAmount;
+            });
+
+            const lowStockBannerNode = document.getElementById('inventoryLowStockAlertNode');
+            if (stockUnderflowWarningTrigger) lowStockBannerNode.classList.remove('hidden');
+            else lowStockBannerNode.classList.add('hidden');
+
+            // Populate Visual Status Nodes Mapped Exactly To 1000363153.jpg Layout Coordinates
+            document.getElementById('dash-aana-hai').textContent = parsePaisaToIndianCurrencyString(totalAanaHaiPaisaAccumulator);
+            document.getElementById('dash-dena-hai').textContent = parsePaisaToIndianCurrencyString(totalDenaHaiPaisaAccumulator);
+
+            // Compute Progress Ratio Components
+            let cumulativeTaxWeight = outputTaxLiabilityPaisaAccumulator + inputTaxCreditPaisaAccumulator;
+            let weightLiabilityPct = cumulativeTaxWeight > 0 ? (outputTaxLiabilityPaisaAccumulator / cumulativeTaxWeight) * 100 : 50;
+            let weightItcPct = cumulativeTaxWeight > 0 ? (inputTaxCreditPaisaAccumulator / cumulativeTaxWeight) * 100 : 50;
+
+            document.getElementById('barLiabilityWeight').style.width = `${weightLiabilityPct}%`;
+            document.getElementById('barItcWeight').style.width = `${weightItcPct}%`;
+            document.getElementById('dash-itc-ratio-indicator').textContent = `${weightItcPct.toFixed(0)}% ITC Available`;
+
+            compileDynamicMobileCardsLayout();
+        }
+
+        // Cards Compilation Pipelines Rendering Layout Vectors
+        function compileDynamicMobileCardsLayout() {
+            // Render Sale List
+            const containerInvoices = document.getElementById('stackListInvoicesData');
+            containerInvoices.innerHTML = '';
+            AppState.invoices.forEach(inv => {
+                let badgeColor = inv.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+                let cardMarkup = `
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs flex flex-col space-y-1.5 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black text-blue-800 tracking-wider">${inv.id}</span>
+                            <span class="text-[9px] uppercase font-black px-2 py-0.5 rounded ${badgeColor}">${inv.status === 'Paid' ? 'Nqd Cash' : 'Udhar Due'}</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 break-all">${inv.customer}</h4>
+                        <p class="text-slate-400 font-bold text-[11px]">${inv.itemName} | Vol: ${inv.qty}</p>
+                        <div class="flex justify-between items-center border-t border-slate-100 pt-1.5 text-[10px] text-slate-400 font-bold">
+                            <span>Base: ${parsePaisaToIndianCurrencyString(inv.baseAmount)} | GST: ${parsePaisaToIndianCurrencyString(inv.cgst+inv.sgst+inv.igst)}</span>
+                            <span class="text-xs font-black text-slate-900">${parsePaisaToIndianCurrencyString(inv.totalAmount)}</span>
+                        </div>
+                        <div class="flex justify-end space-x-1.5 pt-1">
+                            <button onclick="flipSalesTransactionState('${inv.id}')" class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg font-black text-[10px]"><i class="fas fa-rotate"></i> Flip Status</button>
+                            <button onclick="purgeStructuralDataPointer('${inv.id}', 'invoice')" class="text-red-500 hover:text-red-700 px-1"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>`;
+                containerInvoices.insertAdjacentHTML('beforeend', cardMarkup);
+            });
+
+            // Render Estimates
+            const containerEstimates = document.getElementById('stackListEstimatesData');
+            containerEstimates.innerHTML = '';
+            if (AppState.estimates.length === 0) containerEstimates.innerHTML = `<div class="text-center py-2 text-slate-400 font-bold text-[11px]">No kacha bill estimates mapped.</div>`;
+            AppState.estimates.forEach(est => {
+                let cardMarkup = `
+                    <div class="bg-amber-50/60 p-3.5 rounded-xl border border-amber-200/50 shadow-xs flex flex-col space-y-1 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-black text-amber-900 tracking-wider">${est.id}</span>
+                            <span class="text-[9px] uppercase font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Kacha Bill Quote</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 break-all">${est.customer}</h4>
+                        <p class="text-slate-500 font-semibold text-[11px]">${est.itemName} (Qty: ${est.qty})</p>
+                        <div class="flex justify-between items-center border-t border-amber-200/20 pt-2 font-bold text-[10px]">
+                            <span class="text-slate-400">Value: ${parsePaisaToIndianCurrencyString(est.estimatedValuePaisa)}</span>
+                            <div class="flex space-x-1">
+                                <button onclick="transformQuotationToActiveTaxInvoice('${est.id}')" class="bg-amber-600 text-white px-2.5 py-1 rounded-lg font-black shadow-xs text-[10px]"><i class="fas fa-bolt"></i> Make Pakka Bill</button>
+                                <button onclick="purgeStructuralDataPointer('${est.id}', 'estimate')" class="text-amber-800 px-1"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+                containerEstimates.insertAdjacentHTML('beforeend', cardMarkup);
+            });
+
+            // Render Purchase List
+            const containerPurchases = document.getElementById('stackListPurchasesData');
+            containerPurchases.innerHTML = '';
+            if (AppState.purchases.length === 0) containerPurchases.innerHTML = `<div class="text-center py-4 text-slate-400 font-black text-xs">No procurement buy data tracked.</div>`;
+            AppState.purchases.forEach(pur => {
+                let badgeColor = pur.status === 'Paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+                let cardMarkup = `
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs flex flex-col space-y-1.5 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-mono tracking-widest bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">${pur.id}</span>
+                            <span class="text-[9px] uppercase font-black px-2 py-0.5 rounded ${badgeColor}">${pur.status === 'Paid' ? 'Cash Out' : 'Credit Due'}</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 break-all">${pur.vendor}</h4>
+                        <p class="text-slate-400 font-bold text-[11px]">${pur.itemName} | Units In: ${pur.qty}</p>
+                        <div class="flex justify-between items-center border-t border-slate-100 pt-1.5 text-[10px] text-slate-400 font-bold">
+                            <span>ITC Injection: <span class="text-blue-600">${parsePaisaToIndianCurrencyString(pur.inTaxCredit)}</span></span>
+                            <span class="text-xs font-black text-red-600">-${parsePaisaToIndianCurrencyString(pur.totalAmount)}</span>
+                        </div>
+                        <div class="flex justify-end space-x-1.5 pt-1">
+                            <button onclick="flipPurchasesTransactionState('${pur.id}')" class="text-slate-500 hover:text-slate-800 text-[10px] font-bold px-2 py-1 bg-slate-50 rounded-lg"><i class="fas fa-rotate"></i> Change Status</button>
+                            <button onclick="purgeProcurementSupplyNode('${pur.id}')" class="text-red-400 px-1"><i class="fas fa-trash-can"></i></button>
+                        </div>
+                    </div>`;
+                containerPurchases.insertAdjacentHTML('beforeend', cardMarkup);
+            });
+
+            // Render Stock Items
+            const containerInventory = document.getElementById('stackListInventoryData');
+            containerInventory.innerHTML = '';
+            AppState.items.forEach(itm => {
+                let stockBadgeClass = itm.currentStock <= itm.minStock ? 'bg-red-100 text-red-800 font-black border border-red-200' : 'bg-slate-100 text-slate-800 font-bold';
+                let cardMarkup = `
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs text-xs space-y-2 relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <h4 class="font-extrabold text-slate-900 max-w-[65%] break-all">${itm.name}</h4>
+                            <span class="text-[11px] px-2 py-0.5 rounded ${stockBadgeClass}">Stock: ${itm.currentStock} Items</span>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400 font-bold">
+                            <span>HSN Code: ${itm.hsn} | GST: ${itm.gstRate}%</span>
+                            <span class="text-slate-900 font-black">Sale Rate: ${parsePaisaToIndianCurrencyString(itm.salePrice)}</span>
+                        </div>
+                        <div class="flex justify-between items-center border-t border-slate-100 pt-1.5 text-[10px] font-bold text-slate-400">
+                            <span>Cost Evaluation: ${parsePaisaToIndianCurrencyString(itm.buyPrice)}</span>
+                            <div class="flex space-x-2">
+                                <button onclick="triggerStockManualAdjustment('${itm.name}', 1)" class="text-emerald-600 font-black bg-emerald-50 rounded h-6 w-6 border border-emerald-100">+1</button>
+                                <button onclick="triggerStockManualAdjustment('${itm.name}', -1)" class="text-red-600 font-black bg-red-50 rounded h-6 w-6 border border-red-100">-1</button>
+                                <button onclick="purgeInventoryRegisterNode('${itm.name}')" class="text-slate-300 hover:text-red-600 pl-1"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+                containerInventory.insertAdjacentHTML('beforeend', cardMarkup);
+            });
+
+            // Render Parties
+            const containerParties = document.getElementById('stackListPartiesData');
+            containerParties.innerHTML = '';
+            AppState.customers.forEach(p => {
+                let outSales = AppState.invoices.filter(i => i.customer === p.name && i.status === 'Pending').reduce((s, i) => s + i.totalAmount, 0);
+                let duePurchases = AppState.purchases.filter(b => b.vendor === p.name && b.status === 'Pending').reduce((s, b) => s + b.totalAmount, 0);
+
+                let reminderMarkup = outSales > 0 ? `
+                    <button onclick="dispatchWhatsAppOverdueBillingMessage('${p.phone}', '${p.name}', ${outSales})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-3 rounded-lg font-black text-[11px] shadow-xs flex items-center justify-center gap-1 transition-all">
+                        <i class="fab fa-whatsapp text-sm"></i> <span>WhatsApp Taqaza</span>
+                    </button>
+                ` : `<span class="text-[10px] text-slate-400 font-black bg-slate-50 px-2 py-1 rounded">No Overdue Due Mapped</span>`;
+
+                let cardMarkup = `
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-xs space-y-2 text-xs relative overflow-hidden">
+                        <div class="absolute w-1.5 h-full left-0 top-0 bg-purple-600"></div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-extrabold text-slate-900 break-all">${p.name}</h4>
+                                <p class="text-[10px] font-mono tracking-widest text-slate-400 font-black mt-0.5">GSTIN: ${p.gstin}</p>
+                            </div>
+                            <button onclick="purgeCounterpartyProfileKhata('${p.name}')" class="text-slate-200 hover:text-red-600 p-1"><i class="fas fa-user-xmark"></i></button>
+                        </div>
+                        <div class="grid grid-cols-2 text-[10px] font-black gap-2 bg-slate-50 p-2 rounded-lg">
+                            <div class="text-emerald-700">Receivable: <span>${parsePaisaToIndianCurrencyString(outSales)}</span></div>
+                            <div class="text-red-700">Payable: <span>${parsePaisaToIndianCurrencyString(duePurchases)}</span></div>
+                        </div>
+                        <div class="text-slate-400 font-bold text-[11px]">
+                            <p><i class="fas fa-phone text-slate-300 mr-1"></i> ${p.phone} | <i class="fas fa-map-pin text-slate-300 mr-1"></i> ${p.location}</p>
+                        </div>
+                        <div class="pt-1 border-t border-slate-100 flex items-center justify-between">
+                            ${reminderMarkup}
+                        </div>
+                    </div>`;
+                containerParties.insertAdjacentHTML('beforeend', cardMarkup);
+            });
+        }
+
+        // WhatsApp Communication Engine Router
+        function dispatchWhatsAppOverdueBillingMessage(phoneNode, clientLabel, paisaAmountValue) {
+            const rawFloat = (paisaAmountValue / 100).toFixed(2);
+            const messageBody = `Namaskar ${clientLabel} ji,\n\nYeh aapke bahi-khata balances ka sync reminder hai ${AppState.config.companyName} ki taraf se. Aapki dukan ka outstanding bill balance amount *Rs. ${rawFloat}* overdue chal raha hai.\n\nKripya karke isko clear karne ki kripa karein.\n\nDhanyavaad,\n${AppState.config.companyName}`;
+            const cleanPhone = phoneNode.replace(/\D/g, '');
+            const targetUri = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(messageBody)}`;
+            window.open(targetUri, '_blank');
+        }
+
+        // Quoted Estimate to Active Tax Invoice Conversion Logic
+        function transformQuotationToActiveTaxInvoice(estimateIdString) {
+            const index = AppState.estimates.findIndex(e => e.id === estimateIdString);
+            if (index === -1) return;
+
+            const estimateObj = AppState.estimates[index];
+            const itemNode = AppState.items.find(i => i.name === estimateObj.itemName);
+            if (!itemNode) return;
+
+            const dynamicBaseAmountPaisa = estimateObj.qty * itemNode.salePrice;
+            const computedTotalTaxQuantum = Math.round(dynamicBaseAmountPaisa * (itemNode.gstRate / 100));
+
+            const clientKhataNode = AppState.customers.find(c => c.name === estimateObj.customer);
+            let calculatedCgst = 0, calculatedSgst = 0, calculatedIgst = 0;
+
+            if (clientKhataNode && clientKhataNode.gstin.substring(0, 2) === AppState.config.originStateCode) {
+                calculatedCgst = Math.round(computedTotalTaxQuantum / 2);
+                calculatedSgst = computedTotalTaxQuantum - calculatedCgst;
+            } else {
+                calculatedIgst = computedTotalTaxQuantum;
+            }
+
+            const activeInvoiceNodePayload = {
+                id: `INV-${Date.now()}`,
+                customer: estimateObj.customer,
+                date: new Date().toISOString().split('T')[0],
+                itemName: estimateObj.itemName,
+                qty: estimateObj.qty,
+                baseAmount: dynamicBaseAmountPaisa,
+                cgst: calculatedCgst,
+                sgst: calculatedSgst,
+                igst: calculatedIgst,
+                totalAmount: dynamicBaseAmountPaisa + calculatedCgst + calculatedSgst + calculatedIgst,
+                status: 'Pending'
+            };
+
+            itemNode.currentStock = Math.max(0, itemNode.currentStock - estimateObj.qty);
+            AppState.invoices.push(activeInvoiceNodePayload);
+            AppState.estimates.splice(index, 1);
+
+            saveApplicationMemoryBlockRegisters();
+            executeCoreLedgerBalancesRebalancing();
+            switchActiveViewPanel('sales');
+        }
+
+        // Action Submissions Target Logic Modules
+        function commitOutboundSalesInvoicePayload(e) {
+            e.preventDefault();
+            const partyInputLabel = document.getElementById('inv-field-party').value;
+            const itemInputLabel = document.getElementById('inv-field-item').value;
+            const volumeInputQty = parseInt(document.getElementById('inv-field-qty').value);
+
+            const activeItemNode = AppState.items.find(i => i.name === itemInputLabel);
+            const activePartyNode = AppState.customers.find(c => c.name === partyInputLabel);
+            if (!activeItemNode || !activePartyNode) return;
+
+            const totalPricingMagnitudeBase = volumeInputQty * activeItemNode.salePrice;
+            const taxMode = document.getElementById('inv-field-taxmode').value;
+
+            let computedBasePaisa = totalPricingMagnitudeBase;
+            let computedTaxPaisa = 0;
+
+            if (taxMode === "Inclusive") {
+                computedBasePaisa = Math.round(totalPricingMagnitudeBase / (1 + (activeItemNode.gstRate / 100)));
+                computedTaxPaisa = totalPricingMagnitudeBase - computedBasePaisa;
+            } else {
+                computedTaxPaisa = Math.round(totalPricingMagnitudeBase * (activeItemNode.gstRate / 100));
+            }
+
+            let cGst = 0, sGst = 0, iGst = 0;
+            if (activePartyNode.gstin.substring(0, 2) === AppState.config.originStateCode) {
+                cGst = Math.round(computedTaxPaisa / 2);
+                sGst = computedTaxPaisa - cGst;
+            } else {
+                iGst = computedTaxPaisa;
+            }
+
+            activeItemNode.currentStock = Math.max(0, activeItemNode.currentStock - volumeInputQty);
+
+            const payloadNode = {
+                id: `INV-${Date.now()}`,
+                customer: partyInputLabel,
+                date: document.getElementById('inv-field-date').value || new Date().toISOString().split('T')[0],
+                itemName: itemInputLabel,
+                qty: volumeInputQty,
+                baseAmount: computedBasePaisa,
+                cgst: cGst,
+                sgst: sGst,
+                igst: iGst,
+                totalAmount: computedBasePaisa + cGst + sGst + iGst,
+                status: document.getElementById('inv-field-status').value
+            };
+
+            AppState.invoices.push(payloadNode);
+            saveApplicationMemoryBlockRegisters();
+            executeCoreLedgerBalancesRebalancing();
+            dismissFormOverlayModal('invoice');
+            e.target.reset();
+        }
+
+        function commitInboundPurchasePayload(e) {
+            e.preventDefault();
+            const partyInputLabel = document.getElementById('pur-field-party').value;
+            const itemInputLabel = document.getElementById('pur-field-item').value;
+            const volumeInputVolume = parseInt(document.getElementById('pur-field-qty').value);
+
+            const activeItemNode = AppState.items.find(i => i.name === itemInputLabel);
+            if (!activeItemNode) return;
+
+            const computedCostValuePaisa = volumeInputVolume * activeItemNode.buyPrice;
+            const expectedItcCreditPoolValue = Math.round(computedCostValuePaisa * (activeItemNode.gstRate / 100));
+
+            activeItemNode.currentStock += volumeInputVolume;
+
+            const payloadNode = {
+                id: `PUR-${Date.now()}`,
+                vendor: partyInputLabel,
+                date: document.getElementById('pur-field-date').value || new Date().toISOString().split('T')[0],
+                itemName: itemInputLabel,
+                qty: volumeInputVolume,
+                totalAmount: computedCostValuePaisa + expectedItcCreditPoolValue,
+                inTaxCredit: expectedItcCreditPoolValue,
+                status: document.getElementById('pur-field-status').value
+            };
+
+            AppState.purchases.push(payloadNode);
+            saveApplicationMemoryBlockRegisters();
+            executeCoreLedgerBalancesRebalancing();
+            dismissFormOverlayModal('purchase');
+            e.target.reset();
+        }
+
+        function commitProformaEstimateQuotePayload(e) {
+            e.preventDefault();
+            const partyInputLabel = document.getElementById('est-field-party').value;
+            const itemInputLabel = document.getElementById('est-field-item').value;
+            const volumeInputQty = parseInt(document.getElementById('est-field-qty').value);
+
+            const activeItemNode = AppState.items.find(i => i.name === itemInputLabel);
+            if (!activeItemNode) return;
+
+            const expectedPaisa = volumeInputQty * activeItemNode.salePrice;
+
+            const payloadNode = {
+                id: `EST-${Date.now()}`,
+                customer: partyInputLabel,
+                date: document.getElementById('est-field-date').value || new Date().toISOString().split('T')[0],
+                itemName: itemInputLabel,
+                qty: volumeInputQty,
+                estimatedValuePaisa: expectedPaisa
+            };
+
+            AppState.estimates.push(payloadNode);
+            saveApplicationMemoryBlockRegisters();
+            executeCoreLedgerBalancesRebalancing();
+            dismissFormOverlayModal('estimate');
+            e.target.reset();
+        }
+
+        function commitInventoryItemNodeRegister(e) {
+            e.preventDefault();
+            const payloadNode = {
+                name: document.getElementById('itm-field-name').value.trim(),
+                hsn: document.getElementById('itm-field-hsn').value.trim() || "0000",
+                gstRate: parseInt(document.getElementById('itm-field-gstrate').value),
+                buyPrice: Math.round(parseFloat(document.getElementById('itm-field-buyprice').value) * 100),
+                salePrice: Math.round(parseFloat(document.getElementById('itm-field-saleprice').value) * 100),
+                currentStock: parseInt(document.getElementById('itm-field-stock').value || 0),
+                minStock: parseInt(document.getElementById('itm-field-minstock').value || 5)
+            };
+
+            AppState.items.push(payloadNode);
+            saveApplicationMemoryBlockRegisters();
+            executeCoreLedgerBalancesRebalancing();
+            dismissFormOverlayModal('item');
+            e.target.reset();
+        }
+
+        function commitCounterpartyProfileKhataRegister(e) {
+            e.preventDefault();
+            const payloadNode = {
+                name: document.getElementById('cnt-field-name').value.trim(),
+                gstin: document.getElementById('cnt-field-gstin').value.toUpperCase().trim(),
+                email: document.getElementById('cnt-field-email').value.trim(),
+                phone: document.getElementById('cnt-field-phone').value.trim(),
+                location: document.getElementById('cnt-field-location').value.trim()
+            };
+
+            AppState.customers.push(payloadNode);
+            saveApplicationMemoryBlockRegisters();
+            executeCoreLedgerBalancesRebalancing();
+            dismissFormOverlayModal('contact');
+            e.target.reset();
+        }
+
+        function triggerStockManualAdjustment(itemName, deltaOffset) {
+            const index = AppState.items.findIndex(i => i.name === itemName);
+            if (index !== -1) {
+                AppState.items[index].currentStock = Math.max(0, AppState.items[index].currentStock + deltaOffset);
+                saveApplicationMemoryBlockRegisters();
+                executeCoreLedgerBalancesRebalancing();
+            }
+        }
+
+        function flipSalesTransactionState(id) {
+            const idx = AppState.invoices.findIndex(i => i.id === id);
+            if (idx !== -1) {
+                AppState.invoices[idx].status = AppState.invoices[idx].status === 'Paid' ? 'Pending' : 'Paid';
+                saveApplicationMemoryBlockRegisters(); executeCoreLedgerBalancesRebalancing();
+            }
+        }
+
+        function flipPurchasesTransactionState(id) {
+            const idx = AppState.purchases.findIndex(p => p.id === id);
+            if (idx !== -1) {
+                AppState.purchases[idx].status = AppState.purchases[idx].status === 'Paid' ? 'Pending' : 'Paid';
+                saveApplicationMemoryBlockRegisters(); executeCoreLedgerBalancesRebalancing();
+            }
+        }
+
+        function purgeStructuralDataPointer(id, type) {
+            if (type === 'invoice') AppState.invoices = AppState.invoices.filter(i => i.id !== id);
+            else AppState.estimates = AppState.estimates.filter(e => e.id !== id);
+            saveApplicationMemoryBlockRegisters(); executeCoreLedgerBalancesRebalancing();
+        }
+
+        function purgeProcurementSupplyNode(id) {
+            AppState.purchases = AppState.purchases.filter(p => p.id !== id);
+            saveApplicationMemoryBlockRegisters(); executeCoreLedgerBalancesRebalancing();
+        }
+
+        function purgeInventoryRegisterNode(name) {
+            AppState.items = AppState.items.filter(i => i.name !== name);
+            saveApplicationMemoryBlockRegisters(); executeCoreLedgerBalancesRebalancing();
+        }
+
+        function purgeCounterpartyProfileKhata(name) {
+            AppState.customers = AppState.customers.filter(c => c.name !== name);
+            saveApplicationMemoryBlockRegisters(); executeCoreLedgerBalancesRebalancing();
+        }
+
+        function executeLiveMetadataCorrectionField(val, type) {
+            if (type === 'name') AppState.config.companyName = val || "My Workspace";
+            if (type === 'state') AppState.config.originStateCode = val || "01";
+            if (type === 'phone') AppState.config.ownerPhone = val || "";
+            saveApplicationMemoryBlockRegisters();
+        }
+
+        function executeAnalyticsGraphSync() {
+            const context = document.getElementById('canvasBusinessCoreAnalytics').getContext('2d');
+            if (graphCanvasEngineHandle) graphCanvasEngineHandle.destroy();
+
+            let totalSales = AppState.invoices.reduce((s, i) => s + i.baseAmount, 0) / 100;
+            let totalPurchases = AppState.purchases.reduce((s, p) => s + p.totalAmount, 0) / 100;
+
+            graphCanvasEngineHandle = new Chart(context, {
+                type: 'bar',
+                data: {
+                    labels: ['Turnover In', 'Procurement Out'],
+                    datasets: [{
+                        data: [totalSales, totalPurchases],
+                        backgroundColor: ['#059669', '#dc2626'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 9 } } } }
+                }
+            });
+        }
+
+        function downloadApplicationMemorySnapshot() {
+            const stringDump = JSON.stringify(AppState, null, 2);
+            const blob = new Blob([stringDump], { type: 'application/json' });
+            const anchor = document.createElement('a');
+            anchor.href = URL.createObjectURL(blob);
+            anchor.download = `FINBOOKS_SNAPSHOT_BACKUP_${new Date().toISOString().split('T')[0]}.json`;
+            anchor.click();
+        }
+
+        function uploadApplicationMemorySnapshot(event) {
+            const fileReader = new FileReader();
+            fileReader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.invoices && parsed.items && parsed.customers) {
+                        AppState = parsed;
+                        saveApplicationMemoryBlockRegisters();
+                        fetchApplicationMemoryBlockRegisters();
+                        alert("Bahi-khata metrics updated from secure backup file.");
+                    } else {
+                        alert("Structural fault isolated inside uploaded JSON.");
+                    }
+                } catch (err) {
+                    alert("Malformed structural backup data intercepted.");
+                }
+            };
+            if(event.target.files[0]) fileReader.readAsText(event.target.files[0]);
+        }
+
+        function executeAbsoluteHardwareReset() {
+            if (confirm("Execute Factory Hard Reset? All registers will be cleared.")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function registerSystemPwaAssetCaching() {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                systemPwaInstallerPromptHandle = e;
+                document.getElementById('pwaHomeInstallTriggerBtn').classList.remove('hidden');
+
+                document.getElementById('pwaHomeInstallTriggerBtn').addEventListener('click', () => {
+                    if (systemPwaInstallerPromptHandle) {
+                        systemPwaInstallerPromptHandle.prompt();
+                        systemPwaInstallerPromptHandle.userChoice.then((choice) => {
+                            if (choice.outcome === 'accepted') document.getElementById('pwaHomeInstallTriggerBtn').classList.add('hidden');
+                            systemPwaInstallerPromptHandle = null;
+                        });
+                    }
+                });
+            });
+
+            if ('serviceWorker' in navigator) {
+                const scriptCode = `
+                    self.addEventListener('install', (ev) => self.skipWaiting());
+                    self.addEventListener('fetch', (ev) => ev.respondWith(fetch(ev.request).catch(() => new Response("Offline Shell Intercept"))));
+                `;
+                const pointer = new Blob([scriptCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(pointer)).catch(() => console.log("PWA shell sandboxed."));
+            }
+        }
+    </script>
+</body>
+</html>
